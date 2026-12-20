@@ -502,6 +502,29 @@ let editingId = null;
 let currentFolder = null;
 let saveTimer = null;
 let deferredInstallPrompt = null;
+  
+const installBtn = document.createElement("button");
+
+installBtn.id = "installAppBtn";
+installBtn.textContent = "Install NoteParv";
+installBtn.style.cssText = `
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #2589df;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  display: none;
+`;
+
+installBtn.addEventListener("click", installNoteParv);
+document.body.appendChild(installBtn);
 let themePreference = "system";
 
 const $ = id => document.getElementById(id);
