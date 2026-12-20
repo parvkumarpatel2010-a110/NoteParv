@@ -1184,5 +1184,44 @@ setInterval(() => {
   if (notes.length !== before) { saveData(); renderAll(); }
 },60*60*1000);
 </script>
+  
+<script>
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+
+  const installBtn = document.getElementById("installAppBtn");
+  if (installBtn) {
+    installBtn.style.display = "inline-flex";
+  }
+});
+
+async function installNoteParv() {
+  if (!deferredInstallPrompt) {
+    alert("Install option abhi available nahi hai. Browser menu se Install App try karein.");
+    return;
+  }
+
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+
+  const installBtn = document.getElementById("installAppBtn");
+  if (installBtn) {
+    installBtn.style.display = "none";
+  }
+}
+
+window.addEventListener("appinstalled", () => {
+  const installBtn = document.getElementById("installAppBtn");
+  if (installBtn) {
+    installBtn.style.display = "none";
+  }
+});
+</script>
+</body>
+
 </body>
 </html>
