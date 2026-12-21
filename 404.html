@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f3f8ff">
+<title>404 | NoteParv</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", sans-serif;
+  background: #f3f8ff;
+  color: #142b49;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .45;
+  z-index: 0;
+  animation: glow 7s ease-in-out infinite alternate;
+}
+
+body::before {
+  background: #8acaff;
+  top: -160px;
+  left: -120px;
+}
+
+body::after {
+  background: #b6a5ff;
+  bottom: -170px;
+  right: -100px;
+  animation-delay: 2s;
+}
+
+@keyframes glow {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(35px,25px) scale(1.15); }
+}
+
+.card {
+  width: min(92%, 600px);
+  text-align: center;
+  padding: 45px 25px;
+  position: relative;
+  z-index: 2;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 28px;
+  box-shadow: 0 25px 80px rgba(35,90,150,.12);
+  backdrop-filter: blur(18px);
+  animation: appear .8s ease both;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin-bottom: 30px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+
+.brand img {
+  width: 43px;
+  height: 43px;
+  object-fit: cover;
+  border-radius: 13px;
+  box-shadow: 0 5px 15px #2589df30;
+}
+
+.brand span {
+  color: #2589df;
+}
+
+.error {
+  font-size: clamp(100px, 24vw, 165px);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -10px;
+  background: linear-gradient(135deg,#2589df,#735be8,#42b8e9);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: float 4s ease-in-out infinite;
+  filter: drop-shadow(0 12px 15px #2589df20);
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+h1 {
+  font-size: clamp(23px,5vw,32px);
+  margin: 22px 0 12px;
+  color: #173454;
+}
+
+.description {
+  max-width: 390px;
+  margin: auto;
+  color: #71849b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 23px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: .25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-4px);
+}
+
+.primary {
+  color: white;
+  background: linear-gradient(135deg,#2589df,#536eea);
+  box-shadow: 0 8px 22px #2589df40;
+}
+
+.secondary {
+  color: #2589df;
+  background: #e8f3ff;
+  border: 1px solid #d5eaff;
+}
+
+.tagline {
+  margin-top: 35px;
+  font-size: 12px;
+  color: #91a4b9;
+  letter-spacing: .5px;
+}
+
+.floating-note {
+  position: fixed;
+  z-index: 1;
+  width: 65px;
+  height: 78px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.6);
+  border: 1px solid white;
+  box-shadow: 0 12px 30px #367cb51a;
+  animation: drift 7s ease-in-out infinite;
+}
+
+.floating-note::before,
+.floating-note::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  height: 5px;
+  border-radius: 5px;
+  background: #8dbde8;
+}
+
+.floating-note::before {
+  top: 25px;
+  width: 37px;
+  box-shadow: 0 12px 0 #b4d3ef;
+}
+
+.floating-note::after {
+  top: 49px;
+  width: 24px;
+  opacity: .6;
+}
+
+.note-one {
+  top: 18%;
+  left: 12%;
+  transform: rotate(-12deg);
+}
+
+.note-two {
+  bottom: 17%;
+  right: 12%;
+  transform: rotate(12deg);
+  animation-delay: 2s;
+}
+
+@keyframes drift {
+  0%,100% { margin-top: 0; }
+  50% { margin-top: -20px; }
+}
+
+@media(max-width:480px) {
+  .card { padding: 38px 18px; }
+  .floating-note { opacity: .5; }
+  .btn { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="floating-note note-one"></div>
+<div class="floating-note note-two"></div>
+
+<main class="card">
+
+  <div class="brand">
+    <img src="./logo.jpg" alt="NoteParv Logo">
+    <div>Note<span>Parv</span></div>
+  </div>
+
+  <div class="error">404</div>
+
+  <h1>Oops! Page Not Found</h1>
+
+  <p class="description">
+    Looks like this page got lost among your notes.
+    Don't worry, your ideas are safe. Let's get you back on track!
+  </p>
+
+  <div class="actions">
+    <button class="btn secondary" onclick="goBack()">
+      ← Go Back
+    </button>
+
+    <a class="btn primary" href="/NoteParv/">
+      Return to Home →
+    </a>
+  </div>
+
+  <p class="tagline">YOUR IDEAS. YOUR SPACE.</p>
+
+</main>
+
+<script>
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = "/NoteParv/";
+  }
+}
+</script>
+
+</body>
+</html>
