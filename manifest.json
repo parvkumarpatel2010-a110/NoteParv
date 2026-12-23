@@ -1,3 +1,4 @@
+
 {
   "id": "./",
   "name": "NoteParv - Your Ideas. Your Space.",
@@ -8,13 +9,13 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fffaf0",
-  "theme_color": "#fff4d8",
+  "theme_color": "#f5a623",
   "icons": [
     {
-      "src": "./logo.webp",
+      "src": "./PicRetouch_20261222_083719328.png",
       "sizes": "any",
-      "type": "image/webp",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
