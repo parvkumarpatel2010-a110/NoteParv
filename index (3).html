@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffaf1" id="appThemeColor">
+<meta name="description" content="NoteParv - Your Ideas. Your Space.">
+<title>NoteParv – Your Ideas. Your Space.</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./logo.webp" type="image/webp">
+
+<style>
+:root {
+  --bg:#f3f8ff;
+  --surface:#ffffff;
+  --surface2:#eaf4ff;
+  --text:#172b45;
+  --muted:#71849d;
+  --accent:#2589df;
+  --accent2:#61b6f5;
+  --border:#e0ebf7;
+  --shadow:0 8px 30px rgba(39,105,165,.08);
+  --danger:#e35b65;
+  --sidebar:275px;
+}
+[data-theme="dark"] {
+  --bg:#101b2b;
+  --surface:#19283b;
+  --surface2:#22354c;
+  --text:#edf5ff;
+  --muted:#a3b5ca;
+  --accent:#61b6f5;
+  --accent2:#278bdb;
+  --border:#30445c;
+  --shadow:0 8px 30px rgba(0,0,0,.18);
+  --danger:#ff7882;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100vh;transition:background .2s,color .2s;
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+.app {min-height:100vh}
+.sidebar {
+  width:var(--sidebar);position:fixed;inset:0 auto 0 0;
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:24px 17px;z-index:20;display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.brand {display:flex;align-items:center;gap:12px;padding:4px 8px 28px}
+.brand img {width:46px;height:46px;object-fit:contain;border-radius:14px}
+.brand h1 {font-size:21px;margin:0;font-weight:800;letter-spacing:-.5px}
+.brand p {font-size:11px;color:var(--muted);margin:3px 0 0}
+.nav-label {font-size:10px;letter-spacing:1.5px;color:var(--muted);
+  font-weight:800;padding:15px 11px 8px}
+.nav-btn {
+  width:100%;display:flex;align-items:center;gap:12px;
+  padding:12px 13px;margin:3px 0;border:0;border-radius:12px;
+  background:transparent;color:var(--muted);text-align:left;
+  font-size:13px;font-weight:650;transition:.18s;
+}
+.nav-btn:hover,.nav-btn.active {background:var(--surface2);color:var(--accent)}
+.nav-btn .ico {width:20px;text-align:center;font-size:17px}
+.nav-count {margin-left:auto;font-size:11px}
+.sidebar-bottom {margin-top:auto;padding-top:20px}
+.main {margin-left:var(--sidebar);padding:28px 34px 100px;max-width:1700px}
+.topbar {display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
+.top-left {display:flex;align-items:center;gap:13px}
+.menu-btn {display:none}
+.page-title {font-size:25px;font-weight:800;margin:0}
+.page-subtitle {font-size:12px;color:var(--muted);margin-top:5px}
+.top-actions {display:flex;gap:9px;align-items:center}
+.btn {
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text);border-radius:11px;padding:10px 14px;
+  font-size:12px;font-weight:700;box-shadow:var(--shadow);
+}
+.btn:hover {border-color:var(--accent);color:var(--accent)}
+.btn-primary {background:var(--accent);color:white;border-color:var(--accent)}
+.btn-danger {color:var(--danger)}
+.icon-btn {width:39px;height:39px;padding:0;font-size:16px}
+.search-row {display:flex;gap:10px;margin-bottom:22px}
+.search-wrap {position:relative;flex:1}
+.search-wrap input {
+  width:100%;padding:13px 15px 13px 42px;border-radius:13px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  outline:none;font-size:13px;
+}
+.search-wrap input:focus {border-color:var(--accent)}
+.search-icon {position:absolute;left:15px;top:12px;color:var(--muted)}
+.stats {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;margin-bottom:27px;
+}
+.stat {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:17px;padding:17px;box-shadow:var(--shadow);
+}
+.stat-top {display:flex;justify-content:space-between;align-items:center}
+.stat-icon {width:37px;height:37px;border-radius:12px;background:var(--surface2);
+  display:grid;place-items:center;font-size:18px}
+.stat-number {font-size:25px;font-weight:800;margin-top:12px}
+.stat-label {font-size:11px;color:var(--muted);margin-top:3px}
+.section-head {display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:23px 0 14px}
+.section-head h2 {font-size:16px;margin:0}
+.section-head span {font-size:11px;color:var(--muted)}
+.notes-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+}
+.note-card {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:16px;min-height:170px;
+  box-shadow:var(--shadow);cursor:pointer;display:flex;
+  flex-direction:column;gap:10px;transition:.18s;position:relative;
+  overflow:hidden;
+}
+.note-card:hover {transform:translateY(-2px);border-color:var(--accent)}
+.note-card:before {content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--note-color,var(--accent))}
+.note-card-top {display:flex;justify-content:space-between;align-items:center}
+.note-emoji {font-size:21px}
+.note-flags {display:flex;gap:7px;font-size:12px}
+.note-title {font-size:14px;font-weight:750;overflow-wrap:anywhere}
+.note-preview {font-size:12px;line-height:1.6;color:var(--muted);
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;
+  -webkit-box-orient:vertical;overflow-wrap:anywhere}
+.note-meta {margin-top:auto;display:flex;justify-content:space-between;
+  font-size:10px;color:var(--muted);gap:8px}
+.empty {
+  grid-column:1/-1;padding:55px 15px;text-align:center;
+  background:var(--surface);border:1px dashed var(--border);
+  border-radius:18px;color:var(--muted);
+}
+.empty .empty-icon {font-size:35px;margin-bottom:12px}
+.empty strong {display:block;color:var(--text);margin-bottom:6px}
+.fab {
+  position:fixed;right:28px;bottom:27px;width:58px;height:58px;
+  border:0;border-radius:19px;background:var(--accent);color:white;
+  font-size:29px;box-shadow:0 9px 25px rgba(37,137,223,.3);z-index:15;
+}
+.toolbar-row {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.select {
+  padding:10px 12px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);color:var(--text);font-size:12px;outline:none;
+}
+.overlay {display:none;position:fixed;inset:0;background:#08172977;z-index:30}
+.overlay.show {display:block}
+.editor {
+  position:fixed;inset:0;background:var(--bg);z-index:40;
+  display:none;flex-direction:column;
+}
+.editor.show {display:flex}
+.editor-header {
+  min-height:65px;padding:12px 22px;background:var(--surface);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+}
+.editor-title {font-weight:800;font-size:15px}
+.editor-actions {display:flex;gap:8px;align-items:center}
+.editor-content {
+  width:min(900px,100%);margin:auto;padding:25px 25px 70px;
+  flex:1;overflow-y:auto;
+}
+.editor-title-input {
+  width:100%;border:0;outline:none;background:transparent;
+  color:var(--text);font-size:29px;font-weight:800;padding:12px 0;
+}
+.editor-meta {display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 17px}
+.editor-meta select {max-width:180px}
+.color-input {width:38px;height:37px;border:0;background:transparent}
+.rich-toolbar {
+  display:flex;gap:5px;flex-wrap:wrap;padding:9px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:14px;
+}
+.tool {
+  min-width:34px;height:33px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);border-radius:7px;
+  font-size:12px;font-weight:700;padding:0 8px;
+}
+.tool:hover {color:var(--accent);border-color:var(--accent)}
+.editor-body {
+  min-height:45vh;outline:none;line-height:1.8;font-size:15px;
+  overflow-wrap:anywhere;
+}
+.editor-body:empty:before {content:"Start writing your thoughts...";color:var(--muted)}
+.editor-body h1 {font-size:27px}
+.editor-body h2 {font-size:22px}
+.editor-body h3 {font-size:18px}
+.editor-body a {color:var(--accent)}
+.save-status {font-size:11px;color:var(--muted);margin-top:18px}
+.view {display:none}
+.view.active {display:block}
+.folder-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.folder-card {
+  padding:18px;background:var(--surface);border:1px solid var(--border);
+  border-radius:15px;cursor:pointer;box-shadow:var(--shadow);
+}
+.folder-card strong {display:block;margin:10px 0 4px;font-size:13px}
+.folder-card small {color:var(--muted);font-size:11px}
+.settings-card {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:15px;padding:18px;margin-bottom:14px;
+}
+.settings-card h3 {font-size:14px;margin:0 0 7px}
+.settings-card p {font-size:12px;color:var(--muted);line-height:1.6}
+.settings-row {display:flex;justify-content:space-between;align-items:center;
+  gap:15px;padding:12px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child {border:0}
+.settings-row strong {font-size:12px}
+.settings-row small {display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.mobile-close {display:none}
+.toast {
+  position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+  background:var(--text);color:var(--surface);padding:12px 18px;
+  border-radius:12px;font-size:12px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:100;max-width:90%;text-align:center;
+}
+.toast.show {opacity:1;transform:translate(-50%,0)}
+@media(min-width:1300px) {
+  .notes-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:850px) {
+  .sidebar {transform:translateX(-100%);transition:.25s}
+  .sidebar.open {transform:translateX(0)}
+  .main {margin-left:0;padding:19px 16px 90px}
+  .menu-btn {display:inline-flex}
+  .mobile-close {display:block;margin-left:auto}
+  .stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .folder-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fab {right:18px;bottom:18px}
+}
+@media(max-width:430px) {
+  .notes-grid {gap:9px}
+  .note-card {padding:12px;min-height:155px}
+  .note-title {font-size:13px}
+  .note-preview {font-size:11px}
+  .top-actions .hide-small {display:none}
+  .page-title {font-size:21px}
+  .editor-header {padding:10px}
+  .editor-content {padding:18px 16px 60px}
+  .editor-title-input {font-size:24px}
+}
+
+/* NoteParv refresh: calmer spacing, logo-led colors, reliable mobile drawer */
+:root {
+  --bg:#f5f7ff; --surface:#ffffff; --surface2:#edf1ff;
+  --text:#17213b; --muted:#78839c; --accent:#5368e8; --accent2:#8a65ef;
+  --border:#e4e8f4; --shadow:0 8px 26px rgba(40,52,110,.07);
+  --danger:#df536c; --sidebar:260px;
+}
+[data-theme="dark"] {
+  --bg:#101426; --surface:#191f36; --surface2:#252d4b;
+  --text:#f2f4ff; --muted:#a6aec8; --accent:#8794ff; --accent2:#b18bff;
+  --border:#303957; --shadow:0 10px 30px rgba(0,0,0,.22); --danger:#ff718b;
+}
+* { -webkit-tap-highlight-color:transparent; }
+button { touch-action:manipulation; }
+.sidebar { z-index:35; box-shadow:12px 0 35px rgba(19,30,70,.08); }
+.overlay { z-index:30; background:rgba(9,14,35,.28); backdrop-filter:blur(2px); }
+.editor { z-index:50; }
+.brand img { width:48px;height:48px;object-fit:cover;border-radius:17px; }
+.topbar { margin-bottom:20px; }
+.btn,.nav-btn,.tool,.select { transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease; }
+.btn { border-radius:13px;box-shadow:none;padding:11px 15px; }
+.btn:active,.tool:active { transform:scale(.97); }
+.btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent2));border:0; }
+.icon-btn { width:42px;height:42px;border-radius:13px; }
+.stats { gap:12px; }
+.stat { border-radius:20px;padding:18px;border:1px solid var(--border);box-shadow:var(--shadow); }
+.stat-icon { border-radius:13px;background:var(--surface2); }
+.note-card { position:relative;border-radius:18px;padding:17px;border:1px solid var(--border);box-shadow:var(--shadow);cursor:pointer; }
+.note-card:focus-within,.note-card:hover { border-color:color-mix(in srgb,var(--accent) 42%,var(--border));transform:translateY(-1px); }
+.note-card-top { padding-right:35px; }
+.note-card-delete { position:absolute;right:12px;top:12px;width:32px;height:32px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--muted);font-size:17px;display:grid;place-items:center;z-index:2; }
+.note-card-delete:hover { color:var(--danger);border-color:var(--danger); }
+.fab { background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;box-shadow:0 9px 25px rgba(83,104,232,.26); }
+.editor-header { min-height:72px;padding:12px max(16px,calc((100vw - 900px)/2)); }
+.editor-content { width:min(820px,100%);padding:26px 24px 70px; }
+.editor-title-input { font-size:30px;letter-spacing:-.7px; }
+.editor-meta { gap:8px;margin:15px 0 18px; }
+.editor-meta .select { flex:1;min-width:0;max-width:none;border-radius:12px;padding:12px; }
+.color-input { width:44px;height:42px;border:1px solid var(--border);border-radius:12px;padding:4px;background:var(--surface); }
+.rich-toolbar { gap:7px;padding:11px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow); }
+.tool { min-width:38px;height:38px;padding:0 10px;border-radius:10px;background:var(--surface2);border:1px solid transparent; }
+.editor-body { min-height:48vh;padding:10px 2px;line-height:1.85; }
+.editor-actions { gap:7px; }
+.delete-editor-btn { color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--border)); }
+@media(max-width:850px) {
+ .sidebar { z-index:35; }
+ .main { padding:18px 14px 90px; }
+ .editor-header { padding:10px 12px; }
+ .editor-content { padding:20px 17px 60px; }
+}
+@media(max-width:430px) {
+ .top-actions { gap:6px; }
+ #newNoteBtn { padding:10px 12px;font-size:12px; }
+ .stats { gap:9px; }
+ .stat { padding:14px;border-radius:17px; }
+ .editor-title-input { font-size:25px; }
+ .editor-actions .btn { width:38px;height:38px; }
+ #saveNoteBtn { width:auto;padding:0 13px; }
+ .tool { min-width:35px;height:35px;padding:0 8px;font-size:11px; }
+}
+
+
+/* ===== NoteParv Cream / Orange / Gold redesign ===== */
+:root{--bg:#fffaf1;--surface:#fffefa;--surface2:#fff0d4;--text:#29251f;--muted:#918779;--accent:#f39a16;--accent2:#ffc45c;--border:#f0e5d3;--shadow:0 8px 26px rgba(130,88,25,.075);--danger:#d85b45;--sidebar:0px}
+html,body{background:var(--bg);color:var(--text)}
+.sidebar{display:none!important}.main{margin:0 auto;padding:24px 22px 110px;max-width:820px}
+.topbar{padding:6px 0 17px;border-bottom:1px solid var(--border)}
+.page-title{font-size:25px;letter-spacing:-.6px}.page-subtitle{color:#a39785}
+.brand img{border-radius:14px;object-fit:cover}
+.btn{border-radius:13px;background:#fffdf8;border-color:var(--border);color:var(--text)}
+.btn-primary{background:linear-gradient(135deg,#f6a21b,#e98708);color:white;border:0;box-shadow:0 7px 18px rgba(231,143,11,.2)}
+.search-wrap input{border-radius:14px;background:#fffefa;border-color:var(--border)}
+.stats{display:none}.section-head{margin:22px 0 12px}.section-head h2{font-size:17px}
+.notes-grid{display:flex;flex-direction:column;gap:0;background:transparent}
+.note-card{min-height:0;padding:16px 8px 15px 4px;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;background:transparent;gap:6px}
+.note-card:before{display:none}.note-card:hover{transform:none;background:#fff7e9;border-color:var(--border)}
+.note-card-top{display:none}.note-title{font-size:15px;font-weight:750}.note-preview{font-size:12px;-webkit-line-clamp:2;color:#8f8577}.note-meta{font-size:10px;margin-top:3px}.note-card-delete{right:4px;top:12px;background:#fff4e4;border-color:#f3e2c7}
+.fab{right:22px;bottom:92px;width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#f7aa26,#e88908);box-shadow:0 9px 22px rgba(225,137,8,.3)}
+.editor{background:#fffaf1}.editor-header{background:#fffefa;border-color:var(--border)}.editor-content{max-width:760px}.editor-title-input{font-size:27px}.editor-meta .select,.select{background:#fffefa;border-color:var(--border);border-radius:12px}.rich-toolbar{background:#fffefa;border-color:var(--border);box-shadow:none}.tool{background:#fff2d9;color:#79511b}.editor-body{line-height:1.8}
+.settings-card,.folder-card{background:#fffefa;border:1px solid var(--border);border-radius:17px;box-shadow:var(--shadow)}
+.bottom-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;height:72px;padding:7px max(18px,calc((100vw - 520px)/2)) calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;background:rgba(255,254,250,.94);border-top:1px solid var(--border);backdrop-filter:blur(16px)}
+.bottom-nav-btn{border:0;background:transparent;color:#a49a8b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;height:54px;border-radius:13px;font-size:19px}
+.bottom-nav-btn small{font-size:10px;font-weight:650}.bottom-nav-btn.active{color:#e88b08;background:#fff1d8}
+#view-todo,#view-me{display:none}#view-todo.active,#view-me.active{display:block}
+.todo-summary{font-size:12px;color:#9a8b77;margin:3px 0 16px}.todo-add-row{display:flex;gap:8px}.todo-input{flex:1;min-width:0;padding:13px 14px;border:1px solid var(--border);border-radius:13px;background:#fffefa;color:var(--text);outline:none}.todo-options{display:flex;gap:8px;margin:10px 0 22px}.todo-options>*{flex:1;min-width:0}.todo-list{display:flex;flex-direction:column;gap:8px}.todo-item{display:flex;align-items:center;gap:10px;padding:13px;background:#fffefa;border:1px solid var(--border);border-radius:14px}.todo-item input{accent-color:#ee970f;width:18px;height:18px}.todo-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.todo-copy b{font-size:13px;overflow-wrap:anywhere}.todo-copy small{font-size:10px;color:#a39785}.is-done .todo-copy b{text-decoration:line-through;color:#a49a8b}.priority{font-size:9px;text-transform:capitalize;padding:4px 7px;border-radius:20px;background:#f5f0e7;color:#8b7b66}.priority-high{background:#ffebe4;color:#c45d38}.priority-medium{background:#fff1d7;color:#b77a18}.priority-low{background:#edf3e7;color:#71864d}.todo-delete{border:0;background:transparent;color:#b6a99a;font-size:20px}.todo-empty-small{font-size:12px;color:#a39785;padding:12px 2px}.profile-card{display:flex;align-items:center;gap:15px;padding:20px;background:#fffefa;border:1px solid var(--border);border-radius:19px;box-shadow:var(--shadow);margin-bottom:15px}.profile-card img{width:66px;height:66px;object-fit:cover;border-radius:18px}.profile-card h2{font-size:20px;margin:0 0 3px}.profile-card p,.profile-card small{font-size:11px;color:#958977;margin:0}.profile-card small{display:block;margin-top:5px}.me-menu{display:flex;flex-direction:column;background:#fffefa;border:1px solid var(--border);border-radius:17px;overflow:hidden}.me-link{display:flex;align-items:center;gap:13px;padding:15px;border:0;border-bottom:1px solid var(--border);background:transparent;text-align:left;color:var(--text)}.me-link:last-child{border-bottom:0}.me-link>span:first-child{width:34px;height:34px;display:grid;place-items:center;background:#fff1d8;border-radius:11px;color:#d9890b;font-size:17px}.me-link>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.me-link b{font-size:12px}.me-link small{font-size:10px;color:#9b907f}.me-link i{font-style:normal;color:#b5a998;font-size:20px}
+@media(min-width:700px){.main{padding-top:35px}.note-card{padding:18px 10px}.todo-item{padding:15px}}
+@media(max-width:520px){.main{padding:16px 16px 105px}.topbar{margin-bottom:15px}.top-actions #newNoteBtn{font-size:11px;padding:10px}.search-row{margin-bottom:14px}.todo-options{flex-direction:column}.editor-header{padding:9px 12px}}
+
+
+/* NoteParv 2.1 — polished brand, app info drawer and theme support */
+:root {
+  --bg:#fffaf0; --surface:#fffefa; --surface2:#fff1d2;
+  --text:#332719; --muted:#91816b; --accent:#e99a16; --accent2:#f6c65c;
+  --border:#f0e4cc; --shadow:0 8px 26px rgba(143,98,24,.08);
+  --danger:#d85b4a;
+}
+[data-theme="dark"] {
+  --bg:#171717; --surface:#22211f; --surface2:#302b24;
+  --text:#fff7e9; --muted:#b8aa94; --accent:#f2ad32; --accent2:#ffd477;
+  --border:#40392f; --shadow:0 10px 30px rgba(0,0,0,.28); --danger:#ff8273;
+}
+.app-about-card {display:flex;align-items:center;gap:11px;padding:13px 11px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(135deg,var(--surface),var(--surface2));box-shadow:var(--shadow)}
+.app-about-card img {width:45px;height:45px;border-radius:13px;object-fit:cover;flex:none}
+.app-about-copy {display:flex;flex-direction:column;gap:3px;min-width:0}
+.app-about-copy strong {font-size:13px;color:var(--text)}
+.app-about-copy span {font-size:10px;color:var(--muted)}
+.app-about-copy small {font-size:9px;color:var(--accent);font-weight:750;letter-spacing:.3px}
+.about-mark {margin-left:auto;color:var(--accent);font-size:18px}
+.action-icon,.flag-icon {width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.action-icon.is-active {color:var(--accent);fill:#f5c66b33}
+.action-icon.heart-active {fill:#e98a76;color:#d66d58}
+.note-flags {display:flex;align-items:center;gap:8px;color:var(--accent)}
+.flag-icon {width:16px;height:16px}
+.pin-flag {fill:#efb64e22;color:#c98a1d}
+.heart-flag {fill:#e98a762c;color:#d66d58}
+#pinNoteBtn,#favNoteBtn {display:grid;place-items:center}
+.menu-btn svg,.bottom-nav-btn svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav {background:rgba(255,250,240,.96);border-top:1px solid #f0e4cc}
+.bottom-nav-btn.active {color:#bd790d;background:#fff0ce}
+[data-theme="dark"] body {background:var(--bg)}
+[data-theme="dark"] .bottom-nav {background:rgba(29,28,26,.97);border-color:var(--border)}
+[data-theme="dark"] .bottom-nav-btn.active {color:#ffd477;background:#3a3020}
+[data-theme="dark"] .todo-input,[data-theme="dark"] .todo-item,[data-theme="dark"] .profile-card,[data-theme="dark"] .me-menu,[data-theme="dark"] .me-link {background:var(--surface);color:var(--text);border-color:var(--border)}
+[data-theme="dark"] .todo-item input {accent-color:var(--accent)}
+[data-theme="dark"] .priority {background:#383126;color:#f2d49b}
+[data-theme="dark"] .priority-high {background:#482b28;color:#ffb0a2}
+[data-theme="dark"] .priority-low {background:#2c382b;color:#c4d8a7}
+[data-theme="dark"] .me-link>span:first-child {background:#3a3020;color:#ffd477}
+[data-theme="dark"] .app-about-card {background:linear-gradient(135deg,#25231f,#342b1c)}
+[data-theme="dark"] .overlay {background:rgba(0,0,0,.48);backdrop-filter:blur(5px)}
+[data-theme="dark"] .btn {background:var(--surface);color:var(--text);border-color:var(--border)}
+[data-theme="dark"] .btn-primary {background:linear-gradient(135deg,#d88b12,#f3bd50);color:#241a0b;border:0}
+[data-theme="dark"] .tool {background:var(--surface2);color:var(--text)}
+@media(max-width:850px){.app-about-card{margin-top:10px}.bottom-nav{background:rgba(255,250,240,.97)}}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <img src="./logo.webp" alt="NoteParv Logo"
+      onerror="this.style.display='none'">
+    <div>
+      <h1>NoteParv</h1>
+      <p>Your Ideas. Your Space.</p>
+    </div>
+    <button class="btn icon-btn mobile-close" id="closeMenu">×</button>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn active" data-view="dashboard">
+    <span class="ico">▦</span>Dashboard
+  </button>
+  <button class="nav-btn" data-view="all">
+    <span class="ico">▤</span>All Notes
+    <span class="nav-count" id="allCount">0</span>
+  </button>
+  <button class="nav-btn" data-view="folders">
+    <span class="ico">▣</span>My Folders
+  </button>
+  <button class="nav-btn" data-view="favourites">
+    <span class="ico">♡</span>Favourites
+  </button>
+  <button class="nav-btn" data-view="pinned">
+    <span class="ico">⌑</span>Pinned Notes
+  </button>
+  <button class="nav-btn" data-view="recent">
+    <span class="ico">◷</span>Recently Edited
+  </button>
+
+  <div class="nav-label">PERSONAL</div>
+  <button class="nav-btn" data-view="trash">
+    <span class="ico">♲</span>Trash
+    <span class="nav-count" id="trashCount">0</span>
+  </button>
+  <button class="nav-btn" data-view="settings">
+    <span class="ico">⚙</span>Settings
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="app-about-card">
+      <img src="./logo.webp" alt="NoteParv app logo">
+      <div class="app-about-copy">
+        <strong>NoteParv</strong>
+        <span>Made by Parv Kumar Patel</span>
+        <small>Version 2.1.0</small>
+      </div>
+      <span class="about-mark" aria-hidden="true">✦</span>
+    </div>
+  </div>
+</aside>
+
+<div class="overlay" id="overlay"></div>
+
+<main class="main">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="btn icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div>
+        <h1 class="page-title" id="pageTitle">Notes</h1>
+        <div class="page-subtitle" id="pageSubtitle">Welcome to your creative space.</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn hide-small" id="installBtn" hidden>Install App</button>
+      
+      <button class="btn icon-btn" id="themeBtn" title="Theme" hidden>☾</button>
+      <button class="btn btn-primary" id="newNoteBtn">＋ New Note</button>
+    </div>
+  </header>
+
+  <div class="search-row">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input id="searchInput" type="search"
+        placeholder="Search title, content, folder or category...">
+    </div>
+  </div>
+
+  <section class="view active" id="view-dashboard">
+    <div class="stats">
+      <div class="stat"><div class="stat-top"><span class="stat-icon">▤</span></div>
+        <div class="stat-number" id="statTotal">0</div><div class="stat-label">Total Notes</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-icon">⌑</span></div>
+        <div class="stat-number" id="statPinned">0</div><div class="stat-label">Pinned Notes</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-icon">♡</span></div>
+        <div class="stat-number" id="statFav">0</div><div class="stat-label">Favourites</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-icon">▣</span></div>
+        <div class="stat-number" id="statFolders">0</div><div class="stat-label">Folders</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-icon">◷</span></div>
+        <div class="stat-number" id="statRecent">0</div><div class="stat-label">Recently Edited</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-icon">♲</span></div>
+        <div class="stat-number" id="statTrash">0</div><div class="stat-label">Trash Count</div></div>
+    </div>
+    <div class="section-head"><h2>Recently Updated</h2><span>Newest first</span></div>
+    <div class="notes-grid" id="dashboardGrid"></div>
+  </section>
+
+  <section class="view" id="view-all">
+    <div class="toolbar-row">
+      <select class="select" id="categoryFilter"><option value="">All Categories</option></select>
+      <select class="select" id="folderFilter"><option value="">All Folders</option></select>
+      <select class="select" id="sortSelect">
+        <option value="updated">Recently Updated</option>
+        <option value="created">Recently Created</option>
+        <option value="az">Title A–Z</option>
+      </select>
+    </div>
+    <div class="notes-grid" id="allGrid"></div>
+  </section>
+
+  <section class="view" id="view-folders">
+    <div class="section-head">
+      <h2>My Folders</h2>
+      <button class="btn btn-primary" id="addFolderBtn">＋ New Folder</button>
+    </div>
+    <div class="folder-list" id="folderGrid"></div>
+    <div class="section-head"><h2 id="folderNotesTitle">Folder Notes</h2></div>
+    <div class="notes-grid" id="folderNotesGrid"></div>
+  </section>
+
+  <section class="view" id="view-favourites">
+    <div class="notes-grid" id="favouriteGrid"></div>
+  </section>
+
+  <section class="view" id="view-pinned">
+    <div class="notes-grid" id="pinnedGrid"></div>
+  </section>
+
+  <section class="view" id="view-recent">
+    <div class="notes-grid" id="recentGrid"></div>
+  </section>
+
+  <section class="view" id="view-trash">
+    <div class="section-head">
+      <h2>Deleted Notes</h2>
+      <span>Automatically deleted after 30 days</span>
+    </div>
+    <div class="notes-grid" id="trashGrid"></div>
+  </section>
+
+  <section class="view" id="view-todo">
+    <div class="todo-summary" id="todoSummary"></div>
+    <div class="todo-add-row">
+      <input id="todoInput" class="todo-input" maxlength="180" placeholder="Add a task...">
+      <button class="btn btn-primary" id="addTodoBtn">＋ Add</button>
+    </div>
+    <div class="todo-options">
+      <select class="select" id="todoPriority"><option value="low">Low priority</option><option value="medium" selected>Medium priority</option><option value="high">High priority</option></select>
+      <input class="select" id="todoDueDate" type="date" aria-label="Due date">
+    </div>
+    <div class="todo-list" id="todoList"></div>
+    <div class="section-head"><h2>Completed</h2><span id="completedTodoCount">0 tasks</span></div>
+    <div class="todo-list" id="completedTodoList"></div>
+  </section>
+
+  <section class="view" id="view-me">
+    <div class="profile-card">
+      <img src="./logo.webp" alt="NoteParv" onerror="this.style.display='none'">
+      <div><h2>NoteParv</h2><p>Your Ideas. Your Space.</p><small>Personal workspace · This device</small></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-number" id="meStatNotes">0</div><div class="stat-label">Notes</div></div>
+      <div class="stat"><div class="stat-number" id="meStatTodos">0</div><div class="stat-label">To-do tasks</div></div>
+      <div class="stat"><div class="stat-number" id="meStatFolders">0</div><div class="stat-label">Folders</div></div>
+    </div>
+    <div class="me-menu">
+      <button class="me-link" data-me-view="folders"><span>▣</span><span><b>My Folders</b><small>Organize your notes</small></span><i>›</i></button>
+      <button class="me-link" data-me-view="favourites"><span>♡</span><span><b>Favourites</b><small>Your saved notes</small></span><i>›</i></button>
+      <button class="me-link" data-me-view="pinned"><span>⌑</span><span><b>Pinned Notes</b><small>Important notes</small></span><i>›</i></button>
+      <button class="me-link" data-me-view="recent"><span>◷</span><span><b>Recently Edited</b><small>Your latest updates</small></span><i>›</i></button>
+      <button class="me-link" data-me-view="trash"><span>♲</span><span><b>Recently Deleted</b><small>Restore within 30 days</small></span><i>›</i></button>
+      <button class="me-link" data-me-view="settings"><span>⚙</span><span><b>Settings & Backup</b><small>Manage categories and export</small></span><i>›</i></button>
+    </div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="settings-card appearance-card">
+      <h3>Appearance</h3>
+      <div class="settings-row">
+        <div><strong>Theme</strong><small>Choose your preferred appearance.</small></div>
+        <select class="select" id="themeSelect">
+          <option value="light">Cream Light</option>
+          <option value="dark">Dark Mode</option>
+          <option value="system">System Default</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Categories</h3>
+      <p>Manage your custom note categories.</p>
+      <div id="categoryManager"></div>
+      <button class="btn btn-primary" id="addCategoryBtn">＋ Add Category</button>
+    </div>
+
+    <div class="settings-card">
+      <h3>Backup & Export</h3>
+      <p>Keep a separate backup of your notes. Browser storage can be cleared by the device.</p>
+      <div class="toolbar-row" style="margin-top:14px">
+        <button class="btn btn-primary" id="exportJsonBtn">Download JSON Backup</button>
+        <button class="btn" id="importJsonBtn">Import JSON Backup</button>
+        <button class="btn" id="exportPdfBtn">Export Notes as PDF</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Storage & Privacy</h3>
+      <p>NoteParv uses local browser storage. No account or cloud sync is configured. Notes remain on this browser and device unless you export them.</p>
+      <p id="storageInfo"></p>
+    </div>
+  </section>
+  <!-- FULL SCREEN NOTE EDITOR -->
+<section class="editor" id="editor">
+  <header class="editor-header">
+    <div class="top-left">
+      <button class="btn icon-btn" id="closeEditor">←</button>
+      <div>
+        <div class="editor-title">Note Editor</div>
+        <div class="save-status" id="saveStatus">All changes saved</div>
+      </div>
+    </div>
+    <div class="editor-actions">
+      <button class="btn icon-btn" id="pinNoteBtn" title="Pin note">⌑</button>
+      <button class="btn icon-btn" id="favNoteBtn" title="Favourite">♡</button>
+      <button class="btn icon-btn delete-editor-btn" id="deleteNoteBtn" title="Move to Trash" hidden>⌫</button>
+      <button class="btn btn-primary" id="saveNoteBtn">Save</button>
+    </div>
+  </header>
+
+  <div class="editor-content">
+    <input class="editor-title-input" id="noteTitle"
+      placeholder="Untitled Note" maxlength="180">
+
+    <div class="editor-meta">
+      <select class="select" id="noteCategory">
+        <option value="Study">Study</option>
+        <option value="Personal">Personal</option>
+        <option value="Work">Work</option>
+        <option value="Ideas">Ideas</option>
+        <option value="Important">Important</option>
+      </select>
+
+      <select class="select" id="noteFolder">
+        <option value="">No Folder</option>
+      </select>
+
+      <input type="color" class="color-input" id="noteColor"
+        value="#2589df" title="Note color">
+    </div>
+
+    <div class="rich-toolbar" id="richToolbar">
+      <button class="tool" data-command="bold"><b>B</b></button>
+      <button class="tool" data-command="italic"><i>I</i></button>
+      <button class="tool" data-command="underline"><u>U</u></button>
+      <button class="tool" data-command="formatBlock" data-value="H1">H1</button>
+      <button class="tool" data-command="formatBlock" data-value="H2">H2</button>
+      <button class="tool" data-command="formatBlock" data-value="H3">H3</button>
+      <button class="tool" data-command="insertUnorderedList">• List</button>
+      <button class="tool" data-command="insertOrderedList">1. List</button>
+      <button class="tool" id="checklistBtn">☑ Checklist</button>
+      <button class="tool" data-command="justifyLeft">Left</button>
+      <button class="tool" data-command="justifyCenter">Center</button>
+      <button class="tool" data-command="justifyRight">Right</button>
+      <button class="tool" id="linkBtn">Link</button>
+    </div>
+
+    <div class="editor-body" id="noteContent"
+      contenteditable="true" spellcheck="true"></div>
+
+    <div class="save-status">Your notes are automatically saved on this device.</div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="bottom-nav-btn active" data-bottom-view="dashboard"><span><svg viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v14H4V6a2 2 0 0 1 2-2Z M8 8h8M8 12h8M8 16h5"/></svg></span><small>Notes</small></button>
+  <button class="bottom-nav-btn" data-bottom-view="todo"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><small>To-do</small></button>
+  <button class="bottom-nav-btn" data-bottom-view="me"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></span><small>Me</small></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* -----------------------------------------
+   STORAGE AND APP DATA
+----------------------------------------- */
+
+const STORAGE_KEY = "noteparv_v1";
+const THEME_KEY = "noteparv_theme";
+
+const DEFAULT_CATEGORIES = [
+  "Study", "Personal", "Work", "Ideas", "Important"
+];
+
+let notes = [];
+let folders = [];
+let categories = [...DEFAULT_CATEGORIES];
+let todoTasks = [];
+let currentNoteId = null;
+let currentView = "dashboard";
+let currentFolderId = null;
+let deferredInstallPrompt = null;
+let saveTimer = null;
+
+const $ = id => document.getElementById(id);
+
+function createId() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 8);
+}
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    notes = Array.isArray(saved.notes) ? saved.notes : [];
+    folders = Array.isArray(saved.folders) ? saved.folders : [];
+
+    categories = Array.isArray(saved.categories)
+      ? [...new Set([...DEFAULT_CATEGORIES, ...saved.categories])]
+      : [...DEFAULT_CATEGORIES];
+    todoTasks = Array.isArray(saved.todoTasks) ? saved.todoTasks : [];
+
+  } catch (error) {
+    console.error("Could not load NoteParv data:", error);
+    notes = [];
+    folders = [];
+    categories = [...DEFAULT_CATEGORIES];
+    todoTasks = [];
+    notify("Saved data could not be read.");
+  }
+
+  const now = Date.now();
+  let changed = false;
+
+  notes = notes.map(note => ({
+    id: note.id || createId(),
+    title: String(note.title || ""),
+    content: String(note.content || ""),
+    category: note.category || "Personal",
+    folderId: note.folderId || "",
+    color: note.color || "#2589df",
+    pinned: Boolean(note.pinned),
+    favourite: Boolean(note.favourite),
+    deleted: Boolean(note.deleted),
+    createdAt: Number(note.createdAt) || now,
+    updatedAt: Number(note.updatedAt) || now,
+    deletedAt: Number(note.deletedAt) || null
+  }));
+
+  const before = notes.length;
+
+  notes = notes.filter(note => {
+    return !note.deleted ||
+      !note.deletedAt ||
+      now - note.deletedAt < 30 * 24 * 60 * 60 * 1000;
+  });
+
+  if (notes.length !== before) changed = true;
+
+  if (changed) persist();
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      notes,
+      folders,
+      categories,
+      todoTasks
+    }));
+
+    updateStorageInfo();
+    return true;
+
+  } catch (error) {
+    console.error("Storage error:", error);
+    notify("Storage full! Please export your backup.");
+    return false;
+  }
+}
+
+function notify(message) {
+  const toast = $("toast");
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function plainText(html) {
+  const element = document.createElement("div");
+  element.innerHTML = html;
+  return element.textContent || element.innerText || "";
+}
+
+function formatDate(timestamp) {
+  return new Date(timestamp).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function activeNotes() {
+  return notes.filter(note => !note.deleted);
+}
+
+function deletedNotes() {
+  return notes.filter(note => note.deleted);
+}
+
+function sortUpdated(items) {
+  return [...items].sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/* -----------------------------------------
+   THEME
+----------------------------------------- */
+
+function applyTheme(theme) {
+  const resolved = theme === "system"
+    ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : theme;
+  document.documentElement.dataset.theme = resolved;
+  const selector = $("themeSelect");
+  if (selector) selector.value = theme;
+  localStorage.setItem(THEME_KEY, theme);
+  const themeMeta = $("appThemeColor");
+  if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#171717" : "#fff4d8");
+  const themeBtn = $("themeBtn");
+  if (themeBtn) themeBtn.innerHTML = resolved === "dark" ? "☀" : "☾";
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(THEME_KEY) || "system";
+  applyTheme(savedTheme);
+
+  window.matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", () => {
+      if (localStorage.getItem(THEME_KEY) === "system") {
+        applyTheme("system");
+      }
+    });
+}
+
+/* -----------------------------------------
+   NAVIGATION
+----------------------------------------- */
+
+const PAGE_NAMES = {
+  dashboard: ["Notes", "Your thoughts, all in one place."],
+  todo: ["To-do", "Small steps make big progress."],
+  me: ["Me", "Your NoteParv space and settings."],
+  all: ["All Notes", "All your notes in one place."],
+  folders: ["My Folders", "Organize your thoughts."],
+  favourites: ["Favourites", "Your favourite notes."],
+  pinned: ["Pinned Notes", "Your most important notes."],
+  recent: ["Recently Edited", "Your latest updates."],
+  trash: ["Trash", "Deleted notes stay here for 30 days."],
+  settings: ["Settings", "Customize your NoteParv experience."]
+};
+
+function showView(view) {
+  if (!PAGE_NAMES[view]) return;
+
+  currentView = view;
+
+  document.querySelectorAll(".view").forEach(section => {
+    section.classList.toggle("active", section.id === "view-" + view);
+  });
+
+  document.querySelectorAll(".bottom-nav-btn").forEach(button => {
+  button.addEventListener("click", () => showView(button.dataset.bottomView));
+});
+document.querySelectorAll("[data-me-view]").forEach(button => {
+  button.addEventListener("click", () => showView(button.dataset.meView));
+});
+$("addTodoBtn").addEventListener("click", addTodo);
+$("todoInput").addEventListener("keydown", event => { if (event.key === "Enter") addTodo(); });
+document.addEventListener("change", event => {
+  const toggle = event.target.closest("[data-todo-toggle]");
+  if (toggle) toggleTodo(toggle.dataset.todoToggle);
+});
+document.addEventListener("click", event => {
+  const remove = event.target.closest("[data-todo-delete]");
+  if (remove) deleteTodo(remove.dataset.todoDelete);
+});
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.view === view);
+  });
+  document.querySelectorAll(".bottom-nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.bottomView === view || (view === "all" && button.dataset.bottomView === "dashboard"));
+  });
+
+  $("pageTitle").textContent = PAGE_NAMES[view][0];
+  $("pageSubtitle").textContent = PAGE_NAMES[view][1];
+
+  $("sidebar").classList.remove("open");
+  $("overlay").classList.remove("show");
+
+  renderAll();
+}
+
+function openMenu() {
+  $("sidebar").classList.add("open");
+  $("overlay").classList.add("show");
+}
+
+function closeMenu() {
+  $("sidebar").classList.remove("open");
+  $("overlay").classList.remove("show");
+}
+
+/* -----------------------------------------
+   NOTE CARD RENDERING
+----------------------------------------- */
+
+function noteCard(note) {
+  const preview = plainText(note.content).trim();
+
+  return `
+    <article class="note-card" data-note-id="${escapeHTML(note.id)}"
+      style="--note-color:${escapeHTML(note.color)}">
+
+      ${note.deleted ? "" : `<button class="note-card-delete" type="button" data-note-delete="${escapeHTML(note.id)}" aria-label="Move note to Trash" title="Move to Trash">⌫</button>`}
+      <div class="note-card-top">
+        <span class="note-emoji">📝</span>
+        <span class="note-flags">
+          ${note.pinned ? '<svg class="flag-icon pin-flag" viewBox="0 0 24 24" aria-label="Pinned"><path d="M8 3h8l-1 6 3 3v2h-5v7l-1 1-1-1v-7H6v-2l3-3-1-6Z"/></svg>' : ""}
+          ${note.favourite ? '<svg class="flag-icon heart-flag" viewBox="0 0 24 24" aria-label="Favourite"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"/></svg>' : ""}
+        </span>
+      </div>
+
+      <div class="note-title">
+        ${escapeHTML(note.title || "Untitled Note")}
+      </div>
+
+      <div class="note-preview">
+        ${escapeHTML(preview || "No additional content")}
+      </div>
+
+      <div class="note-meta">
+        <span>${escapeHTML(note.category)}</span>
+        <span>${formatDate(note.updatedAt)}</span>
+      </div>
+    </article>
+  `;
+}
+
+function renderGrid(elementId, items, emptyTitle, emptyText) {
+  const element = $(elementId);
+  if (!element) return;
+
+  if (!items.length) {
+    element.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">📝</div>
+        <strong>${escapeHTML(emptyTitle)}</strong>
+        ${escapeHTML(emptyText)}
+      </div>
+    `;
+    return;
+  }
+
+  element.innerHTML = items.map(noteCard).join("");
+}
+
+function renderDashboard() {
+  const active = activeNotes();
+  const trash = deletedNotes();
+
+  $("statTotal").textContent = active.length;
+  $("statPinned").textContent = active.filter(n => n.pinned).length;
+  $("statFav").textContent = active.filter(n => n.favourite).length;
+  $("statFolders").textContent = folders.length;
+
+  const recent = active.filter(n =>
+    Date.now() - n.updatedAt < 7 * 24 * 60 * 60 * 1000
+  );
+
+  $("statRecent").textContent = recent.length;
+  $("statTrash").textContent = trash.length;
+
+  $("allCount").textContent = active.length;
+  $("trashCount").textContent = trash.length;
+
+  renderGrid(
+    "dashboardGrid",
+    sortUpdated(active),
+    "No notes yet",
+    "Create your first note to get started."
+  );
+}
+
+function renderAllNotes() {
+  const search = $("searchInput").value.toLowerCase().trim();
+  const category = $("categoryFilter").value;
+  const folder = $("folderFilter").value;
+  const sort = $("sortSelect").value;
+
+  let items = activeNotes();
+
+  if (search) {
+    items = items.filter(note => {
+      const folderName = folders.find(f => f.id === note.folderId)?.name || "";
+
+      return [
+        note.title,
+        plainText(note.content),
+        note.category,
+        folderName
+      ].join(" ").toLowerCase().includes(search);
+    });
+  }
+
+  if (category) {
+    items = items.filter(note => note.category === category);
+  }
+
+  if (folder) {
+    items = items.filter(note => note.folderId === folder);
+  }
+
+  if (sort === "created") {
+    items.sort((a, b) => b.createdAt - a.createdAt);
+  } else if (sort === "az") {
+    items.sort((a, b) => a.title.localeCompare(b.title));
+  } else {
+    items = sortUpdated(items);
+  }
+
+  renderGrid("allGrid", items, "No notes found", "Try another search or create a new note.");
+}
+
+function renderFolders() {
+  const grid = $("folderGrid");
+
+  if (!folders.length) {
+    grid.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">📁</div>
+        <strong>No folders yet</strong>
+        Create a folder to organize your notes.
+      </div>
+    `;
+  } else {
+    grid.innerHTML = folders.map(folder => {
+      const count = activeNotes().filter(n => n.folderId === folder.id).length;
+
+      return `
+        <div class="folder-card" data-folder-id="${escapeHTML(folder.id)}">
+          <div style="font-size:25px">📁</div>
+          <strong>${escapeHTML(folder.name)}</strong>
+          <small>${count} notes</small>
+          <div style="margin-top:12px;display:flex;gap:6px">
+            <button class="btn" data-folder-action="rename"
+              data-id="${escapeHTML(folder.id)}">Rename</button>
+            <button class="btn btn-danger" data-folder-action="delete"
+              data-id="${escapeHTML(folder.id)}">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const selected = currentFolderId
+    ? folders.find(f => f.id === currentFolderId)
+    : null;
+
+  $("folderNotesTitle").textContent = selected
+    ? "Notes in " + selected.name
+    : "Select a folder";
+
+  const folderItems = selected
+    ? sortUpdated(activeNotes().filter(n => n.folderId === selected.id))
+    : [];
+
+  renderGrid("folderNotesGrid", folderItems, "No notes in this folder", "Open a note and assign it to this folder.");
+}
+
+/* -----------------------------------------
+   REMAINING VIEW RENDERING
+----------------------------------------- */
+
+function renderCategories() {
+  const filter = $("categoryFilter");
+  const selected = filter.value;
+
+  filter.innerHTML =
+    '<option value="">All Categories</option>' +
+    categories.map(c =>
+      `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
+    ).join("");
+
+  filter.value = categories.includes(selected) ? selected : "";
+
+  const manager = $("categoryManager");
+
+  manager.innerHTML = categories.map(category => `
+    <div class="settings-row">
+      <div><strong>${escapeHTML(category)}</strong></div>
+      ${DEFAULT_CATEGORIES.includes(category) ? "" : `
+        <button class="btn btn-danger"
+          data-delete-category="${escapeHTML(category)}">Delete</button>
+      `}
+    </div>
+  `).join("");
+}
+
+function renderFolderOptions() {
+  const folderFilter = $("folderFilter");
+  const folderSelect = $("noteFolder");
+
+  const currentFilter = folderFilter.value;
+  const currentFolder = folderSelect.value;
+
+  folderFilter.innerHTML =
+    '<option value="">All Folders</option>' +
+    folders.map(f =>
+      `<option value="${escapeHTML(f.id)}">${escapeHTML(f.name)}</option>`
+    ).join("");
+
+  folderFilter.value = folders.some(f => f.id === currentFilter)
+    ? currentFilter : "";
+
+  folderSelect.innerHTML =
+    '<option value="">No Folder</option>' +
+    folders.map(f =>
+      `<option value="${escapeHTML(f.id)}">${escapeHTML(f.name)}</option>`
+    ).join("");
+
+  folderSelect.value = folders.some(f => f.id === currentFolder)
+    ? currentFolder : "";
+}
+
+function renderAll() {
+  renderDashboard();
+  renderTodo();
+  $("meStatNotes").textContent = activeNotes().length;
+  $("meStatTodos").textContent = todoTasks.filter(t => !t.completed).length;
+  $("meStatFolders").textContent = folders.length;
+  renderCategories();
+  renderFolderOptions();
+  renderAllNotes();
+  renderFolders();
+
+  renderGrid(
+    "favouriteGrid",
+    sortUpdated(activeNotes().filter(n => n.favourite)),
+    "No favourites yet",
+    "Mark notes as favourites to see them here."
+  );
+
+  renderGrid(
+    "pinnedGrid",
+    sortUpdated(activeNotes().filter(n => n.pinned)),
+    "No pinned notes",
+    "Pin important notes for quick access."
+  );
+
+  renderGrid(
+    "recentGrid",
+    sortUpdated(activeNotes()).slice(0, 20),
+    "No recent notes",
+    "Your edited notes will appear here."
+  );
+
+  renderGrid(
+    "trashGrid",
+    sortUpdated(deletedNotes()),
+    "Trash is empty",
+    "Deleted notes will appear here."
+  );
+}
+</script>
+  <script>
+/* -----------------------------------------
+   TO-DO LIST
+----------------------------------------- */
+function saveTodos() { persist(); renderTodo(); }
+function renderTodo() {
+  const active = todoTasks.filter(t => !t.completed).sort((a,b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+  const done = todoTasks.filter(t => t.completed).sort((a,b) => (b.completedAt || 0) - (a.completedAt || 0));
+  const summary = $("todoSummary");
+  if (summary) summary.textContent = `${active.length} pending · ${done.length} completed`;
+  const make = task => `<div class="todo-item ${task.completed ? "is-done" : ""}" data-todo-id="${escapeHTML(task.id)}">
+    <input type="checkbox" data-todo-toggle="${escapeHTML(task.id)}" ${task.completed ? "checked" : ""} aria-label="Mark task complete">
+    <div class="todo-copy"><b>${escapeHTML(task.title)}</b><small>${task.dueDate ? "Due " + formatDate(new Date(task.dueDate + "T00:00:00").getTime()) : "No due date"}</small></div>
+    <span class="priority priority-${escapeHTML(task.priority)}">${escapeHTML(task.priority)}</span>
+    <button class="todo-delete" data-todo-delete="${escapeHTML(task.id)}" aria-label="Delete task">×</button>
+  </div>`;
+  $("todoList").innerHTML = active.length ? active.map(make).join("") : `<div class="empty"><div class="empty-icon">✓</div><strong>All clear!</strong>No pending tasks. Add one whenever you're ready.</div>`;
+  $("completedTodoList").innerHTML = done.length ? done.map(make).join("") : `<div class="todo-empty-small">No completed tasks yet.</div>`;
+  $("completedTodoCount").textContent = `${done.length} tasks`;
+}
+function addTodo() {
+  const title = $("todoInput").value.trim();
+  if (!title) { notify("Write a task first."); return; }
+  todoTasks.push({id:createId(), title, priority:$("todoPriority").value, dueDate:$("todoDueDate").value, completed:false, createdAt:Date.now(), completedAt:null});
+  $("todoInput").value = ""; $("todoDueDate").value = "";
+  persist(); renderAll(); notify("Task added.");
+}
+function toggleTodo(id) {
+  const task = todoTasks.find(t => t.id === id); if (!task) return;
+  task.completed = !task.completed; task.completedAt = task.completed ? Date.now() : null;
+  persist(); renderAll();
+}
+function deleteTodo(id) {
+  if (!confirm("Delete this task?")) return;
+  todoTasks = todoTasks.filter(t => t.id !== id); persist(); renderAll(); notify("Task deleted.");
+}
+
+/* -----------------------------------------
+   NOTE EDITOR
+----------------------------------------- */
+
+function pinIcon(active = false) {
+  return `<svg class="action-icon ${active ? "is-active" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 6 3 3v2h-5v7l-1 1-1-1v-7H6v-2l3-3-1-6Z"/></svg>`;
+}
+function heartIcon(active = false) {
+  return `<svg class="action-icon ${active ? "is-active heart-active" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"/></svg>`;
+}
+
+function openEditor(noteId = null) {
+  currentNoteId = noteId;
+
+  const note = noteId
+    ? notes.find(n => n.id === noteId && !n.deleted)
+    : null;
+
+  $("noteTitle").value = note?.title || "";
+  $("noteContent").innerHTML = note?.content || "";
+  $("noteCategory").value = categories.includes(note?.category)
+    ? note.category : "Personal";
+  $("noteFolder").value = note?.folderId || "";
+  $("noteColor").value = note?.color || "#2589df";
+
+  $("pinNoteBtn").innerHTML = note?.pinned ? pinIcon(true) : pinIcon(false);
+  $("favNoteBtn").innerHTML = heartIcon(Boolean(note?.favourite));
+  $("saveStatus").textContent = "All changes saved";
+  $("deleteNoteBtn").hidden = !note;
+
+  $("editor").classList.add("show");
+  $("noteTitle").focus();
+}
+
+function closeEditor() {
+  $("editor").classList.remove("show");
+  currentNoteId = null;
+  renderAll();
+}
+
+function saveNote(showMessage = false) {
+  const title = $("noteTitle").value.trim();
+  const content = $("noteContent").innerHTML;
+  const category = $("noteCategory").value;
+  const folderId = $("noteFolder").value;
+  const color = $("noteColor").value;
+
+  if (!title && !plainText(content).trim()) {
+    if (showMessage) notify("Please write something first.");
+    return;
+  }
+
+  const now = Date.now();
+  let note = notes.find(n => n.id === currentNoteId);
+
+  if (!note) {
+    note = {
+      id: createId(),
+      title: "",
+      content: "",
+      category: "Personal",
+      folderId: "",
+      color: "#2589df",
+      pinned: false,
+      favourite: false,
+      deleted: false,
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null
+    };
+
+    notes.push(note);
+    currentNoteId = note.id;
+  }
+
+  note.title = title || "Untitled Note";
+  note.content = content;
+  note.category = category;
+  note.folderId = folderId;
+  note.color = color;
+  note.updatedAt = now;
+
+  persist();
+
+  $("saveStatus").textContent = "Saved just now";
+
+  if (showMessage) notify("Note saved successfully.");
+
+  renderAll();
+}
+
+function scheduleSave() {
+  $("saveStatus").textContent = "Saving...";
+
+  clearTimeout(saveTimer);
+
+  saveTimer = setTimeout(() => {
+    saveNote(false);
+  }, 450);
+}
+
+function toggleNoteFlag(flag) {
+  const note = notes.find(n => n.id === currentNoteId);
+  if (!note) return;
+
+  note[flag] = !note[flag];
+
+  $("pinNoteBtn").innerHTML = pinIcon(note.pinned);
+  $("favNoteBtn").innerHTML = heartIcon(note.favourite);
+
+  persist();
+  renderAll();
+}
+
+/* -----------------------------------------
+   NOTE ACTIONS
+----------------------------------------- */
+
+function moveToTrash(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+
+  if (!confirm("Move this note to Trash?")) return;
+
+  note.deleted = true;
+  note.deletedAt = Date.now();
+  note.updatedAt = Date.now();
+
+  persist();
+  renderAll();
+  notify("Note moved to Trash.");
+}
+
+function deleteCurrentNote() {
+  if (!currentNoteId) { closeEditor(); return; }
+  const id = currentNoteId;
+  if (!confirm("Move this note to Trash? You can restore it for 30 days.")) return;
+  const note = notes.find(n => n.id === id);
+  if (!note) { closeEditor(); return; }
+  note.deleted = true;
+  note.deletedAt = Date.now();
+  note.updatedAt = Date.now();
+  persist();
+  closeEditor();
+  notify("Note moved to Trash.");
+}
+
+function restoreNote(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+
+  note.deleted = false;
+  note.deletedAt = null;
+  note.updatedAt = Date.now();
+
+  persist();
+  renderAll();
+  notify("Note restored.");
+}
+
+function permanentlyDelete(id) {
+  if (!confirm("Permanently delete this note?")) return;
+
+  notes = notes.filter(n => n.id !== id);
+
+  persist();
+  renderAll();
+  notify("Note permanently deleted.");
+}
+
+/* -----------------------------------------
+   FOLDER MANAGEMENT
+----------------------------------------- */
+
+function addFolder() {
+  const name = prompt("Enter folder name:");
+  if (!name || !name.trim()) return;
+
+  const cleanName = name.trim();
+
+  if (folders.some(f => f.name.toLowerCase() === cleanName.toLowerCase())) {
+    notify("A folder with this name already exists.");
+    return;
+  }
+
+  folders.push({
+    id: createId(),
+    name: cleanName,
+    createdAt: Date.now()
+  });
+
+  persist();
+  renderAll();
+  notify("Folder created.");
+}
+
+function renameFolder(id) {
+  const folder = folders.find(f => f.id === id);
+  if (!folder) return;
+
+  const name = prompt("Enter new folder name:", folder.name);
+  if (!name || !name.trim()) return;
+
+  folder.name = name.trim();
+
+  persist();
+  renderAll();
+  notify("Folder renamed.");
+}
+
+function deleteFolder(id) {
+  const folder = folders.find(f => f.id === id);
+  if (!folder) return;
+
+  if (!confirm("Delete this folder? Notes inside it will remain.")) return;
+
+  folders = folders.filter(f => f.id !== id);
+
+  notes.forEach(note => {
+    if (note.folderId === id) note.folderId = "";
+  });
+
+  if (currentFolderId === id) currentFolderId = null;
+
+  persist();
+  renderAll();
+  notify("Folder deleted.");
+}
+
+/* -----------------------------------------
+   CATEGORY MANAGEMENT
+----------------------------------------- */
+
+function addCategory() {
+  const name = prompt("Enter new category name:");
+  if (!name || !name.trim()) return;
+
+  const cleanName = name.trim();
+
+  if (categories.some(c => c.toLowerCase() === cleanName.toLowerCase())) {
+    notify("This category already exists.");
+    return;
+  }
+
+  categories.push(cleanName);
+
+  persist();
+  renderAll();
+  notify("Category added.");
+}
+
+function deleteCategory(name) {
+  if (DEFAULT_CATEGORIES.includes(name)) return;
+
+  if (!confirm(`Delete category "${name}"? Existing notes will be moved to Personal.`)) return;
+
+  categories = categories.filter(c => c !== name);
+
+  notes.forEach(note => {
+    if (note.category === name) note.category = "Personal";
+  });
+
+  persist();
+  renderAll();
+  notify("Category deleted.");
+}
+
+/* -----------------------------------------
+   RICH TEXT EDITOR
+----------------------------------------- */
+
+function runCommand(command, value = null) {
+  $("noteContent").focus();
+
+  document.execCommand(command, false, value);
+
+  scheduleSave();
+}
+
+function insertChecklist() {
+  $("noteContent").focus();
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.contentEditable = "false";
+
+  const line = document.createElement("div");
+  line.appendChild(checkbox);
+  line.appendChild(document.createTextNode(" New task"));
+
+  const selection = window.getSelection();
+
+  if (selection && selection.rangeCount) {
+    const range = selection.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(line);
+  } else {
+    $("noteContent").appendChild(line);
+  }
+
+  scheduleSave();
+}
+
+function insertLink() {
+  const url = prompt("Enter link URL:");
+  if (!url) return;
+
+  try {
+    const parsed = new URL(url);
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      notify("Only HTTP and HTTPS links are allowed.");
+      return;
+    }
+
+    runCommand("createLink", parsed.href);
+
+  } catch {
+    notify("Please enter a valid URL.");
+  }
+}
+
+/* -----------------------------------------
+   JSON BACKUP AND IMPORT
+----------------------------------------- */
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+
+  URL.revokeObjectURL(url);
+}
+
+function exportJSON() {
+  const backup = {
+    app: "NoteParv",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    notes,
+    folders,
+    categories,
+    todoTasks
+  };
+
+  downloadFile(
+    JSON.stringify(backup, null, 2),
+    "NoteParv-Backup.json",
+    "application/json"
+  );
+
+  notify("JSON backup downloaded.");
+}
+
+function importJSON(file) {
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+
+      if (!Array.isArray(data.notes) ||
+          !Array.isArray(data.folders) ||
+          !Array.isArray(data.categories)) {
+        throw new Error("Invalid backup format");
+      }
+
+      if (!confirm("Import backup? Existing notes and folders will be replaced.")) {
+        return;
+      }
+
+      notes = data.notes;
+      folders = data.folders;
+      categories = [...new Set([
+        ...DEFAULT_CATEGORIES,
+        ...data.categories
+      ])];
+      todoTasks = Array.isArray(data.todoTasks) ? data.todoTasks : [];
+
+      loadData();
+      persist();
+      renderAll();
+
+      notify("Backup imported successfully.");
+
+    } catch (error) {
+      console.error(error);
+      notify("Invalid or unsupported backup file.");
+    }
+
+    $("importFile").value = "";
+  };
+
+  reader.readAsText(file);
+}
+
+/* -----------------------------------------
+   PDF EXPORT
+----------------------------------------- */
+
+function exportPDF() {
+  const content = activeNotes();
+
+  if (!content.length) {
+    notify("There are no notes to export.");
+    return;
+  }
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    notify("Please allow pop-ups to export PDF.");
+    return;
+  }
+
+  const noteHTML = sortUpdated(content).map(note => `
+    <article>
+      <h2>${escapeHTML(note.title || "Untitled Note")}</h2>
+      <p class="meta">
+        ${escapeHTML(note.category)} · ${formatDate(note.updatedAt)}
+      </p>
+      <div>${note.content}</div>
+    </article>
+  `).join("");
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>NoteParv PDF Export</title>
+      <meta charset="UTF-8">
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          color: #172b45;
+          padding: 30px;
+          line-height: 1.7;
+        }
+        h1 { color: #2589df; }
+        h2 { font-size: 20px; }
+        article {
+          border-bottom: 1px solid #ddd;
+          padding: 15px 0;
+          page-break-inside: avoid;
+        }
+        .meta { color: #71849d; font-size: 12px; }
+        img { max-width: 100%; }
+      </style>
+    </head>
+    <body>
+      <h1>NoteParv</h1>
+      <p>Your Ideas. Your Space.</p>
+      ${noteHTML}
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+
+  printWindow.onload = () => {
+    printWindow.focus();
+    printWindow.print();
+  };
+}
+
+/* -----------------------------------------
+   STORAGE INFORMATION
+----------------------------------------- */
+
+function updateStorageInfo() {
+  let size = 0;
+
+  try {
+    size = new Blob([
+      localStorage.getItem(STORAGE_KEY) || ""
+    ]).size;
+  } catch {}
+
+  $("storageInfo").textContent =
+    "Approximate local storage used: " +
+    (size / 1024).toFixed(2) + " KB";
+}
+
+/* -----------------------------------------
+   EVENT LISTENERS
+----------------------------------------- */
+
+document.querySelectorAll(".bottom-nav-btn").forEach(button => {
+  button.addEventListener("click", () => showView(button.dataset.bottomView));
+});
+document.querySelectorAll("[data-me-view]").forEach(button => {
+  button.addEventListener("click", () => showView(button.dataset.meView));
+});
+$("addTodoBtn").addEventListener("click", addTodo);
+$("todoInput").addEventListener("keydown", event => { if (event.key === "Enter") addTodo(); });
+document.addEventListener("change", event => {
+  const toggle = event.target.closest("[data-todo-toggle]");
+  if (toggle) toggleTodo(toggle.dataset.todoToggle);
+});
+document.addEventListener("click", event => {
+  const remove = event.target.closest("[data-todo-delete]");
+  if (remove) deleteTodo(remove.dataset.todoDelete);
+});
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    showView(button.dataset.view);
+  });
+});
+
+$("menuBtn").addEventListener("click", openMenu);
+$("closeMenu").addEventListener("click", closeMenu);
+$("overlay").addEventListener("click", closeMenu);
+
+$("newNoteBtn").addEventListener("click", () => openEditor());
+
+
+$("closeEditor").addEventListener("click", () => {
+  if (currentNoteId) saveNote(false);
+  closeEditor();
+});
+
+$("saveNoteBtn").addEventListener("click", () => {
+  saveNote(true);
+  closeEditor();
+});
+
+$("deleteNoteBtn").addEventListener("click", deleteCurrentNote);
+
+$("pinNoteBtn").addEventListener("click", () => {
+  toggleNoteFlag("pinned");
+});
+
+$("favNoteBtn").addEventListener("click", () => {
+  toggleNoteFlag("favourite");
+});
+
+$("noteTitle").addEventListener("input", scheduleSave);
+$("noteContent").addEventListener("input", scheduleSave);
+$("noteCategory").addEventListener("change", scheduleSave);
+$("noteFolder").addEventListener("change", scheduleSave);
+$("noteColor").addEventListener("input", scheduleSave);
+
+$("richToolbar").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  if (button.dataset.command) {
+    runCommand(
+      button.dataset.command,
+      button.dataset.value || null
+    );
+  }
+});
+
+$("checklistBtn").addEventListener("click", insertChecklist);
+$("linkBtn").addEventListener("click", insertLink);
+
+$("searchInput").addEventListener("input", () => {
+  if (currentView === "all") renderAllNotes();
+  if (currentView === "dashboard") {
+    const search = $("searchInput").value.toLowerCase();
+    const filtered = sortUpdated(activeNotes()).filter(note =>
+      (note.title + " " + plainText(note.content))
+        .toLowerCase().includes(search)
+    );
+    renderGrid("dashboardGrid", filtered, "No matching notes", "Try a different search.");
+  }
+});
+
+$("categoryFilter").addEventListener("change", renderAllNotes);
+$("folderFilter").addEventListener("change", renderAllNotes);
+$("sortSelect").addEventListener("change", renderAllNotes);
+
+$("addFolderBtn").addEventListener("click", addFolder);
+$("addCategoryBtn").addEventListener("click", addCategory);
+
+$("themeSelect").addEventListener("change", event => {
+  applyTheme(event.target.value);
+});
+
+$("themeBtn").addEventListener("click", () => {
+  const current = document.documentElement.dataset.theme;
+  applyTheme(current === "dark" ? "light" : "dark");
+});
+
+$("exportJsonBtn").addEventListener("click", exportJSON);
+$("importJsonBtn").addEventListener("click", () => $("importFile").click());
+
+$("importFile").addEventListener("change", event => {
+  importJSON(event.target.files[0]);
+});
+
+$("exportPdfBtn").addEventListener("click", exportPDF);
+
+/* -----------------------------------------
+   DELEGATED NOTE AND FOLDER ACTIONS
+----------------------------------------- */
+
+document.addEventListener("click", event => {
+  if (event.target.closest("#fab")) {
+    openEditor();
+    return;
+  }
+
+  const deleteCardButton = event.target.closest("[data-note-delete]");
+  if (deleteCardButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    moveToTrash(deleteCardButton.dataset.noteDelete);
+    return;
+  }
+
+  const noteCardElement = event.target.closest(".note-card");
+
+  if (noteCardElement) {
+    const id = noteCardElement.dataset.noteId;
+    const note = notes.find(n => n.id === id);
+
+    if (!note) return;
+
+    if (note.deleted) {
+      const restore = confirm(
+        "Restore this note? Press Cancel to permanently delete it."
+      );
+
+      if (restore) restoreNote(id);
+      else permanentlyDelete(id);
+
+    } else {
+      openEditor(id);
+    }
+
+    return;
+  }
+
+  const folderAction = event.target.closest("[data-folder-action]");
+
+  if (folderAction) {
+    event.stopPropagation();
+
+    const id = folderAction.dataset.id;
+
+    if (folderAction.dataset.folderAction === "rename") {
+      renameFolder(id);
+    } else {
+      deleteFolder(id);
+    }
+
+    return;
+  }
+
+  const folderCard = event.target.closest(".folder-card");
+
+  if (folderCard) {
+    if (event.target.closest("button")) return;
+
+    currentFolderId = folderCard.dataset.folderId;
+    renderFolders();
+    return;
+  }
+
+  const categoryDelete = event.target.closest("[data-delete-category]");
+
+  if (categoryDelete) {
+    deleteCategory(categoryDelete.dataset.deleteCategory);
+  }
+});
+
+/* -----------------------------------------
+   PWA INSTALL
+----------------------------------------- */
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  $("installBtn").hidden = false;
+});
+
+$("installBtn").addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    notify("Use Chrome menu → Install app or Add to Home screen.");
+    return;
+  }
+
+  deferredInstallPrompt.prompt();
+
+  await deferredInstallPrompt.userChoice;
+
+  deferredInstallPrompt = null;
+  $("installBtn").hidden = true;
+});
+
+window.addEventListener("appinstalled", () => {
+  notify("NoteParv installed successfully.");
+  $("installBtn").hidden = true;
+});
+
+/* -----------------------------------------
+   SERVICE WORKER
+----------------------------------------- */
+
+if ("serviceWorker" in navigator &&
+    location.protocol === "https:") {
+  navigator.serviceWorker.register("./sw.js")
+    .catch(error => {
+      console.warn("Offline worker registration failed:", error);
+    });
+}
+
+/* -----------------------------------------
+   APP INITIALIZATION
+----------------------------------------- */
+
+function initializeApp() {
+  loadData();
+  initTheme();
+  renderAll();
+  updateStorageInfo();
+}
+
+initializeApp();
+
+</script>
+
+<button class="fab" id="fab" title="Create new note">＋</button>
+
+</div>
+</body>
+</html>
