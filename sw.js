@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "noteparv-brand-v21";
+const CACHE_NAME = "noteparv-brand-v22";
 
 const CORE_FILES = [
   "./",
