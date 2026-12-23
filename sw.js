@@ -4,7 +4,7 @@ const CORE_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo.webp",
+  "./PicRetouch_20261222_083719328.png",
   "./404.html"
 ];
 
