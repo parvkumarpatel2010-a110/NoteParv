@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "noteparv-cream-v3";
+const CACHE_NAME = "noteparv-brand-v21";
 
 const CORE_FILES = [
   "./",
@@ -9,6 +9,7 @@ const CORE_FILES = [
   "./404.html"
 ];
 
+// Install service worker
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -17,13 +18,17 @@ self.addEventListener("install", event => {
   );
 });
 
+// Activate and clean old NoteParv caches
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key !== CACHE_NAME)
+            .filter(key =>
+              key.startsWith("noteparv-") &&
+              key !== CACHE_NAME
+            )
             .map(key => caches.delete(key))
         )
       )
@@ -31,6 +36,7 @@ self.addEventListener("activate", event => {
   );
 });
 
+// Handle network requests
 self.addEventListener("fetch", event => {
   const request = event.request;
 
@@ -40,15 +46,18 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Page navigation
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then(response => {
           if (response.ok) {
             const copy = response.clone();
+
             caches.open(CACHE_NAME)
               .then(cache => cache.put(request, copy));
           }
+
           return response;
         })
         .catch(() =>
@@ -56,24 +65,24 @@ self.addEventListener("fetch", event => {
             .then(hit => hit || caches.match("./index.html"))
         )
     );
+
     return;
   }
 
+  // Other files
   event.respondWith(
     caches.match(request).then(hit =>
       hit || fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
+
           caches.open(CACHE_NAME)
             .then(cache => cache.put(request, copy));
         }
+
         return response;
       })
     )
   );
 });
 
-      return response;
-    });
-  }));
-});
