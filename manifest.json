@@ -7,14 +7,14 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fffaf1",
-  "theme_color": "#f39a16",
+  "background_color": "#fffaf0",
+  "theme_color": "#fff4d8",
   "icons": [
     {
       "src": "./logo.webp",
       "sizes": "any",
       "type": "image/webp",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
